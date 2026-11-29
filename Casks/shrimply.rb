@@ -1,6 +1,6 @@
 cask "shrimply" do
-  version "20261129055654,6c4c29e3dd7e"
-  sha256 "431450275805a5c5c0b1699abc9366b090fcac16eafe285e62d13da9821d3480"
+  version "20261129061832,182ba4e89c50"
+  sha256 "2c432de7dfaa11761c7fcb9a9c516d8a40b14acd05bb117a6dbbf7acede4e0ac"
 
   release_date = version.csv.first[0, 8]
   release_time = version.csv.first[8, 6]
