@@ -3,11 +3,8 @@ cask "shrimply" do
   sha256 "97b55d1741b42025de54aa760307e0e97428bacba9d96e4100d822d72cbec5db"
 
   build_time, revision, app_version = version.csv
-  if app_version
-    release_tag = "dev-#{app_version}-(#{revision})"
-  else
-    release_tag = "prerelease-#{build_time[0, 8]}T#{build_time[8, 6]}Z-#{revision}"
-  end
+  legacy_tag = "prerelease-#{build_time[0, 8]}T#{build_time[8, 6]}Z-#{revision}"
+  release_tag = app_version ? "dev-#{app_version}-(#{revision})" : legacy_tag
   url "https://github.com/soirihiroka/shrimply/releases/download/#{release_tag}/shrimply-macos-arm64.zip"
   name "Shrimply"
   desc "Video editor"
