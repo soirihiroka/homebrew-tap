@@ -1,6 +1,6 @@
 cask "shrimply" do
-  version "20261130232133,d4ac24ef0b35"
-  sha256 "97b55d1741b42025de54aa760307e0e97428bacba9d96e4100d822d72cbec5db"
+  version "20261130235439,aeee368a1e03"
+  sha256 "1411ae82c255892335b441e32c9230b36ba515ec48a863d672ffb511773f0677"
 
   build_time, revision, app_version = version.csv
   legacy_tag = "prerelease-#{build_time[0, 8]}T#{build_time[8, 6]}Z-#{revision}"
