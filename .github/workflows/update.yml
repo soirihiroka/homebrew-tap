@@ -1,4 +1,4 @@
-name: Update Shrimply
+name: Update casks
 
 on:
   schedule:
@@ -12,7 +12,7 @@ on:
 permissions:
   contents: write
 
-concurrency: update-shrimply
+concurrency: update-casks
 
 env:
   TZ: UTC
@@ -44,22 +44,30 @@ jobs:
           brew trust soirihiroka/tap
       - run: |
           cd "$(brew --repository soirihiroka/tap)"
-          cask=soirihiroka/tap/shrimply
-          info="$(brew livecheck --cask --json "${cask}")"
-          version="$(jq -er '.[0].version.latest' <<< "${info}")"
-          if ! jq -e '.[0].version.outdated' <<< "${info}" >/dev/null; then
-            exit 0
-          fi
-          brew bump-cask-pr --write-only --version="${version}" "${cask}"
-          brew install --cask "${cask}"
-          if xattr -p com.apple.quarantine /Applications/Shrimply.app >/dev/null 2>&1; then
-            exit 1
-          fi
-          brew uninstall --cask "${cask}"
           git config user.name "$(git log -1 --format=%an)"
           git config user.email "$(git log -1 --format=%ae)"
-          timestamp="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-          export GIT_AUTHOR_DATE="${timestamp}" GIT_COMMITTER_DATE="${timestamp}"
-          git add Casks/shrimply.rb
-          git commit -m "shrimply ${version}"
-          git push origin HEAD:main
+          apps=(Shrimply)
+          if [[ "$GITHUB_REPOSITORY" == soirihiroka/homebrew-tap ]]; then
+            apps+=(Craic)
+          fi
+          for app in "${apps[@]}"; do
+            token="$(tr '[:upper:]' '[:lower:]' <<< "${app}")"
+            cask="soirihiroka/tap/${token}"
+            info="$(brew livecheck --cask --json "${cask}")"
+            version="$(jq -er '.[0].version.latest' <<< "${info}")"
+            if ! jq -e '.[0].version.outdated' <<< "${info}" >/dev/null; then
+              continue
+            fi
+            brew bump-cask-pr --write-only --version="${version}" "${cask}"
+            brew install --cask "${cask}"
+            if xattr -p com.apple.quarantine "/Applications/${app}.app" >/dev/null 2>&1; then
+              exit 1
+            fi
+            brew uninstall --cask "${cask}"
+            timestamp="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            export GIT_AUTHOR_DATE="${timestamp}" GIT_COMMITTER_DATE="${timestamp}"
+            git add "Casks/${token}.rb"
+            TZ=UTC git commit -m "${token} ${version}"
+            git log -1 --format='%ai%n%ci'
+            git push origin HEAD:main
+          done

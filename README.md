@@ -1,5 +1,23 @@
 # Soiri's Homebrew tap
 
+## Craic
+
+[Craic](https://github.com/soirihiroka/craic) for Apple Silicon and macOS 14+.
+
+```sh
+brew install --cask soirihiroka/tap/craic
+```
+
+```sh
+brew update
+brew upgrade --cask soirihiroka/tap/craic
+```
+
+Craic is ad-hoc signed. The cask removes quarantine on install and upgrade.
+The tap checks daily for new Craic development builds.
+
+## Shrimply
+
 [Shrimply](https://github.com/soirihiroka/shrimply) for Apple Silicon and macOS 15+.
 
 ```sh

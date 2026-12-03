@@ -1,4 +1,4 @@
-name: Check cask
+name: Check casks
 
 on:
   push:
@@ -15,16 +15,31 @@ jobs:
   check:
     runs-on: macos-26
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cask: craic
+            app: Craic.app
+          - cask: shrimply
+            app: Shrimply.app
     steps:
       - uses: Homebrew/actions/setup-homebrew@e99025eb970cfa124b8284a35463d87426917478 # 2026.09.28.1
         with:
           stable: true
-      - run: |
-          brew style Casks/shrimply.rb
-          brew audit --cask --online soirihiroka/tap/shrimply
-          brew install --cask soirihiroka/tap/shrimply
-          brew reinstall --cask soirihiroka/tap/shrimply
-          if xattr -p com.apple.quarantine /Applications/Shrimply.app >/dev/null 2>&1; then
+      - env:
+          CASK: ${{ matrix.cask }}
+          APP: ${{ matrix.app }}
+        run: |
+          cask="soirihiroka/tap/${CASK}"
+          brew style "Casks/${CASK}.rb"
+          brew audit --cask --online "${cask}"
+          brew install --cask "${cask}"
+          brew reinstall --cask "${cask}"
+          test -d "/Applications/${APP}"
+          codesign --verify --deep --strict "/Applications/${APP}"
+          if xattr -p com.apple.quarantine "/Applications/${APP}" >/dev/null 2>&1; then
             exit 1
           fi
-          brew uninstall --cask soirihiroka/tap/shrimply
+          brew uninstall --cask "${cask}"
+          test ! -e "/Applications/${APP}"
