@@ -1,6 +1,6 @@
 cask "craic" do
-  version "20261203024004,d7c0a55f7eba,0.1.0"
-  sha256 "d956ecbdf07965d2c820b5dd0bf68e80805c24e7f5cb43616671ce1baa7f9463"
+  version "20261203024217,65a814d0dad1,0.1.0"
+  sha256 "ef61b995172336e1814c7e9127e4202bc7ddb20f149ce07aa0e39286727b17f3"
 
   build_time, revision, app_version = version.csv
   timestamp = "#{build_time[0, 8]}T#{build_time[8, 6]}Z"
