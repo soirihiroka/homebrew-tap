@@ -1,6 +1,6 @@
 cask "shrimply" do
-  version "20261206005645,69a09c2b98a1,0.2.1"
-  sha256 "c76998f845ca910503c30685801412455782f09e38cccac3abb4813a4f9ff93d"
+  version "20261206031129,4bbe90ab5db7,0.2.1"
+  sha256 "bc066724fc08acf639c16e3f46164f8ffb7df986ebf10b718a0107cf4896d252"
 
   build_time, revision, app_version = version.csv
   timestamp = "#{build_time[0, 8]}T#{build_time[8, 6]}Z"
