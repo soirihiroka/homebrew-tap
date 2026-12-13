@@ -46,12 +46,12 @@ jobs:
           cd "$(brew --repository soirihiroka/tap)"
           git config user.name "$(git log -1 --format=%an)"
           git config user.email "$(git log -1 --format=%ae)"
-          apps=(Shrimply)
+          apps=(Shrimply "Shrimply Nori")
           if [[ "$GITHUB_REPOSITORY" == soirihiroka/homebrew-tap ]]; then
             apps+=(Craic)
           fi
           for app in "${apps[@]}"; do
-            token="$(tr '[:upper:]' '[:lower:]' <<< "${app}")"
+            token="$(tr '[:upper:]' '[:lower:]' <<< "${app// /-}")"
             cask="soirihiroka/tap/${token}"
             info="$(brew livecheck --cask --json "${cask}")"
             version="$(jq -er '.[0].version.latest' <<< "${info}")"
@@ -60,6 +60,7 @@ jobs:
             fi
             brew bump-cask-pr --write-only --version="${version}" "${cask}"
             brew install --cask "${cask}"
+            codesign --verify --deep --strict "/Applications/${app}.app"
             if xattr -p com.apple.quarantine "/Applications/${app}.app" >/dev/null 2>&1; then
               exit 1
             fi

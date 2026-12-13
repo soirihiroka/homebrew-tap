@@ -23,6 +23,8 @@ jobs:
             app: Craic.app
           - cask: shrimply
             app: Shrimply.app
+          - cask: shrimply-nori
+            app: Shrimply Nori.app
     steps:
       - uses: Homebrew/actions/setup-homebrew@e99025eb970cfa124b8284a35463d87426917478 # 2026.09.28.1
         with:
