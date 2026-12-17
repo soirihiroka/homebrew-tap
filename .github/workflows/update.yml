@@ -19,7 +19,7 @@ env:
 
 jobs:
   update:
-    if: github.ref == 'refs/heads/main' && (github.repository == 'soirihiroka/homebrew-tap' || github.repository == 'soirihiroka/shrimply')
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') && (github.repository == 'soirihiroka/homebrew-tap' || github.repository == 'soirihiroka/shrimply')
     runs-on: macos-26
     timeout-minutes: 20
     steps:
@@ -46,7 +46,7 @@ jobs:
           cd "$(brew --repository soirihiroka/tap)"
           git config user.name "$(git log -1 --format=%an)"
           git config user.email "$(git log -1 --format=%ae)"
-          apps=(Shrimply "Shrimply Nori")
+          apps=(Shrimply "Shrimply Dev" "Shrimply Nori")
           if [[ "$GITHUB_REPOSITORY" == soirihiroka/homebrew-tap ]]; then
             apps+=(Craic)
           fi
@@ -54,10 +54,10 @@ jobs:
             token="$(tr '[:upper:]' '[:lower:]' <<< "${app// /-}")"
             cask="soirihiroka/tap/${token}"
             info="$(brew livecheck --cask --json "${cask}")"
-            version="$(jq -er '.[0].version.latest' <<< "${info}")"
-            if ! jq -e '.[0].version.outdated' <<< "${info}" >/dev/null; then
+            if ! jq -e '.[0].version.outdated == true' <<< "${info}" >/dev/null; then
               continue
             fi
+            version="$(jq -er '.[0].version.latest' <<< "${info}")"
             brew bump-cask-pr --write-only --version="${version}" "${cask}"
             brew install --cask "${cask}"
             codesign --verify --deep --strict "/Applications/${app}.app"

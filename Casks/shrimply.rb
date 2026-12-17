@@ -2,25 +2,21 @@ cask "shrimply" do
   version "20261217051335,cff30b075d04,0.2.1"
   sha256 "99f08eb351bc6bffa9ad2a22b841a18126d5821e3b159f466df4df08e74c4b51"
 
-  build_time, revision, app_version = version.csv
+  build_time, revision, app_version, channel = version.csv
   timestamp = "#{build_time[0, 8]}T#{build_time[8, 6]}Z"
-  release_tag = "prerelease-#{timestamp}-#{revision}"
-  release_tag = "dev-#{app_version}-(#{revision})" if app_version
-  release_tag = "dev-#{timestamp}-#{app_version}-#{revision}" if app_version && revision.length == 12
+  tag_prefix = channel || "dev"
+  release_tag = "#{tag_prefix}-#{timestamp}-#{app_version}-#{revision}"
   url "https://github.com/soirihiroka/shrimply/releases/download/#{release_tag}/shrimply-macos-arm64.zip"
   name "Shrimply"
-  desc "Video editor"
+  desc "Video editor (Tumbleweed channel)"
   homepage "https://github.com/soirihiroka/shrimply"
 
   livecheck do
     url :url
-    regex(/\A(?:
-      (dev|prerelease)-(\d{8})T(\d{6})Z-(?:(\d+\.\d+\.\d+)-)?([0-9a-f]{12})
-      |dev-(\d+\.\d+\.\d+)-\(([0-9a-f]{7})\)
-    )\z/ix)
+    regex(/\Atumbleweed-(\d{8})T(\d{6})Z-(\d+\.\d+\.\d+)-([0-9a-f]{12})\z/i)
     strategy :github_releases do |json, regex|
       json.filter_map do |release|
-        next if release["draft"]
+        next if release["draft"] || release["prerelease"]
         next unless release["assets"].any? do |asset|
           asset["name"] == "shrimply-macos-arm64.zip" && asset["state"] == "uploaded"
         end
@@ -28,14 +24,7 @@ cask "shrimply" do
         match = release["tag_name"].match(regex)
         next unless match
 
-        if match[1]
-          next if (match[1] == "dev") != !match[4].nil?
-
-          next ["#{match[2]}#{match[3]}", match[5], match[4]].compact.join(",")
-        end
-
-        timestamp = Time.iso8601(release.fetch("created_at")).utc.strftime("%Y%m%d%H%M%S")
-        "#{timestamp},#{match[7]},#{match[6]}"
+        "#{match[1]}#{match[2]},#{match[4]},#{match[3]},tumbleweed"
       end
     end
   end
