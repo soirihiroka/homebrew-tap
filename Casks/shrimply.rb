@@ -1,4 +1,6 @@
 cask "shrimply" do
+  arch arm: "arm64", intel: "x86_64"
+
   version "20261218040516,d07bcceb9990,0.2.1,tumbleweed"
   sha256 "1663d782cc5d3d62bba53fe1090873a5aad9cd49444f896f230c866e32dfd9c9"
 
@@ -6,7 +8,7 @@ cask "shrimply" do
   timestamp = "#{build_time[0, 8]}T#{build_time[8, 6]}Z"
   tag_prefix = channel || "dev"
   release_tag = "#{tag_prefix}-#{timestamp}-#{app_version}-#{revision}"
-  url "https://github.com/soirihiroka/shrimply/releases/download/#{release_tag}/shrimply-macos-arm64.zip"
+  url "https://github.com/soirihiroka/shrimply/releases/download/#{release_tag}/shrimply-macos-#{arch}.zip"
   name "Shrimply"
   desc "Video editor (Tumbleweed channel)"
   homepage "https://github.com/soirihiroka/shrimply"
@@ -17,9 +19,9 @@ cask "shrimply" do
     strategy :github_releases do |json, regex|
       json.filter_map do |release|
         next if release["draft"] || release["prerelease"]
-        next unless release["assets"].any? do |asset|
-          asset["name"] == "shrimply-macos-arm64.zip" && asset["state"] == "uploaded"
-        end
+        assets = release["assets"].filter_map { |asset| asset["name"] if asset["state"] == "uploaded" }
+        next unless assets.include?("shrimply-macos-arm64.zip")
+        next unless release["tag_name"] == release_tag || assets.include?("shrimply-macos-x86_64.zip")
 
         match = release["tag_name"].match(regex)
         next unless match
