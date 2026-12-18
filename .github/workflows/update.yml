@@ -67,7 +67,8 @@ jobs:
               intel="$(curl -fsSL "${url%arm64.zip}x86_64.zip" | shasum -a 256 | cut -d' ' -f1)"
               [[ "$intel" =~ ^[0-9a-f]{64}$ ]]
               sed -i '' -E "/depends_on arch: :arm64/d; s/^  sha256 (.*)$/  sha256 arm:   \1,\\
-                     intel: \"$intel\"/" Casks/shrimply.rb
+                   intel: \"$intel\"/" Casks/shrimply.rb
+              brew style Casks/shrimply.rb
             fi
             brew install --cask "${cask}"
             codesign --verify --deep --strict "/Applications/${app}.app"

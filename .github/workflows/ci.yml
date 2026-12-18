@@ -42,7 +42,7 @@ jobs:
           APP: ${{ matrix.app }}
         run: |
           cask="soirihiroka/tap/${CASK}"
-          if [[ "$(uname -m)" == x86_64 ]] && grep -q 'depends_on arch: :arm64' "$(brew --repository soirihiroka/tap)/Casks/${CASK}.rb"; then
+          if [[ "$CASK" == shrimply && "$(uname -m)" == x86_64 ]] && grep -q 'version "20261218040516,' "$(brew --repository soirihiroka/tap)/Casks/${CASK}.rb"; then
             echo "This release only ships for Apple Silicon"
             exit 0
           fi
