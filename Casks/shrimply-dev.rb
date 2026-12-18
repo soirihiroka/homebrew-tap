@@ -5,7 +5,11 @@ cask "shrimply-dev" do
   build_time, revision, app_version, channel = version.csv
   timestamp = "#{build_time[0, 8]}T#{build_time[8, 6]}Z"
   release_tag = "dev-#{timestamp}-#{app_version}-#{revision}"
-  asset = channel == "dev" ? "shrimply-dev-macos-arm64.zip" : "shrimply-macos-arm64.zip"
+  asset = if channel == "dev"
+    "shrimply-dev-macos-arm64.zip"
+  else
+    "shrimply-macos-arm64.zip"
+  end
   url "https://github.com/soirihiroka/shrimply/releases/download/#{release_tag}/#{asset}"
   name "Shrimply Dev"
   desc "Video editor (Dev channel)"
