@@ -19,10 +19,11 @@ cask "shrimply" do
     strategy :github_releases do |json, regex|
       json.filter_map do |release|
         next if release["draft"] || release["prerelease"]
+
         assets = release["assets"].filter_map { |asset| asset["name"] if asset["state"] == "uploaded" }
-        next unless assets.include?("shrimply-macos-arm64.zip")
         legacy = release["tag_name"] == "tumbleweed-20261218T040516Z-0.2.1-d07bcceb9990"
-        next unless legacy || assets.include?("shrimply-macos-x86_64.zip")
+        next unless assets.include?("shrimply-macos-arm64.zip")
+        next if !legacy && !assets.include?("shrimply-macos-x86_64.zip")
 
         match = release["tag_name"].match(regex)
         next unless match

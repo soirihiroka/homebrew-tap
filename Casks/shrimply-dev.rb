@@ -22,10 +22,12 @@ cask "shrimply-dev" do
     url :url
     regex(/\Adev-(\d{8})T(\d{6})Z-(\d+\.\d+\.\d+)-([0-9a-f]{12})\z/i)
     strategy :github_releases do |json, regex|
+      architectures = %w[arm64 x86_64]
       json.filter_map do |release|
         next if release["draft"]
+
         assets = release["assets"].filter_map { |asset| asset["name"] if asset["state"] == "uploaded" }
-        next unless %w[arm64 x86_64].all? { |cpu| assets.include?("shrimply-dev-macos-#{cpu}.zip") }
+        next unless architectures.all? { |cpu| assets.include?("shrimply-dev-macos-#{cpu}.zip") }
 
         match = release["tag_name"].match(regex)
         next unless match
