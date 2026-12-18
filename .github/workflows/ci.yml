@@ -13,7 +13,7 @@ env:
 
 jobs:
   check:
-    runs-on: macos-26
+    runs-on: ${{ matrix.runner || 'macos-26' }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -23,6 +23,14 @@ jobs:
             app: Craic.app
           - cask: shrimply
             app: Shrimply.app
+          - cask: shrimply
+            app: Shrimply.app
+            runner: macos-26-intel
+          - cask: shrimply-dev
+            app: Shrimply Dev.app
+          - cask: shrimply-dev
+            app: Shrimply Dev.app
+            runner: macos-26-intel
           - cask: shrimply-nori
             app: Shrimply Nori.app
     steps:
@@ -34,6 +42,10 @@ jobs:
           APP: ${{ matrix.app }}
         run: |
           cask="soirihiroka/tap/${CASK}"
+          if [[ "$CASK" == shrimply && "$(uname -m)" == x86_64 ]] && grep -q 'version "20261218040516,' "$(brew --repository soirihiroka/tap)/Casks/${CASK}.rb"; then
+            echo "This release only ships for Apple Silicon"
+            exit 0
+          fi
           brew style "Casks/${CASK}.rb"
           brew audit --cask --online "${cask}"
           brew install --cask "${cask}"

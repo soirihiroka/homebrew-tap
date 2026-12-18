@@ -18,32 +18,20 @@ The tap checks daily for new Craic development builds.
 
 ## Shrimply
 
-[Shrimply](https://github.com/soirihiroka/shrimply) for Apple Silicon and macOS 15+.
-
-Install Nori, which defaults to Liquid Glass, or the AppKit edition. Both can be installed together.
+[Shrimply](https://github.com/soirihiroka/shrimply) requires macOS 15 or later.
+Dev supports both Intel and Apple Silicon. Tumbleweed 0.2.1 is available for
+Apple Silicon. Intel support starts with the first Tumbleweed release that
+ships both Mac archives. Homebrew selects the matching archive automatically.
 
 ```sh
-brew install --cask soirihiroka/tap/shrimply-nori
 brew install --cask soirihiroka/tap/shrimply
+brew install --cask soirihiroka/tap/shrimply-dev
 ```
 
-```sh
-brew update
-brew upgrade --cask soirihiroka/tap/shrimply-nori
-brew upgrade --cask soirihiroka/tap/shrimply
-```
+The two channels can be installed together. Both casks remove quarantine
+on installation and upgrade because the apps are ad-hoc signed. This bypasses
+the Gatekeeper quarantine check.
 
-Both casks remove quarantine automatically on every install and upgrade because
-Shrimply is ad-hoc signed. This bypasses the Gatekeeper quarantine check.
-To apply the hook to an existing AppKit installation, run
-
-```sh
-brew update
-brew reinstall --cask soirihiroka/tap/shrimply
-```
-
-The Shrimply macOS CI calls this tap's reusable updater after successfully
-publishing a prerelease. A deploy key scoped to this tap authorizes the update.
-The daily check at 06:17 UTC remains as a fallback. Both paths use Homebrew
-livecheck and `brew bump-cask-pr`, selecting the newest prerelease with a
-completed ZIP for each edition. Automated commits use UTC author and committer dates.
+The macOS release workflow updates the tap after publishing both ZIPs.
+A daily check at 06:17 UTC retries missed updates. Each architecture has its
+own SHA-256 checksum.

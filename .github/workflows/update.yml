@@ -43,6 +43,7 @@ jobs:
           ln -s "${GITHUB_WORKSPACE}/homebrew-tap" "${tap}"
           brew trust soirihiroka/tap
       - run: |
+          set -o pipefail
           cd "$(brew --repository soirihiroka/tap)"
           git config user.name "$(git log -1 --format=%an)"
           git config user.email "$(git log -1 --format=%ae)"
@@ -59,6 +60,16 @@ jobs:
             fi
             version="$(jq -er '.[0].version.latest' <<< "${info}")"
             brew bump-cask-pr --write-only --version="${version}" "${cask}"
+            # The first paired Tumbleweed release upgrades the old ARM-only cask.
+            if [[ "$token" == shrimply ]] && grep -q 'depends_on arch: :arm64' Casks/shrimply.rb; then
+              url="$(brew info --cask --json=v2 "$cask" | jq -er '.casks[0].url')"
+              [[ "$url" == */shrimply-macos-arm64.zip ]]
+              intel="$(curl -fsSL "${url%arm64.zip}x86_64.zip" | shasum -a 256 | cut -d' ' -f1)"
+              [[ "$intel" =~ ^[0-9a-f]{64}$ ]]
+              sed -i '' -E "/depends_on arch: :arm64/d; s/^  sha256 (.*)$/  sha256 arm:   \1,\\
+                   intel: \"$intel\"/" Casks/shrimply.rb
+              brew style Casks/shrimply.rb
+            fi
             brew install --cask "${cask}"
             codesign --verify --deep --strict "/Applications/${app}.app"
             if xattr -p com.apple.quarantine "/Applications/${app}.app" >/dev/null 2>&1; then
