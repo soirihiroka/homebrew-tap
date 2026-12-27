@@ -10,18 +10,15 @@ cask "shrimply" do
   livecheck do
     url :url
     regex(/\Atumbleweed-(\d+\.\d+\.\d+)\z/i)
-    strategy :github_releases do |json, regex|
-      json.filter_map do |release|
-        next if release["draft"] || release["prerelease"]
-        next unless release["assets"].any? do |asset|
-          asset["name"] == "shrimply-macos-arm64.zip" && asset["state"] == "uploaded"
-        end
-
-        match = release["tag_name"].match(regex)
-        next unless match
-
-        "#{release["published_at"].delete("^0-9")},#{match[1]}"
+    strategy :github_latest do |release, regex|
+      match = release["tag_name"].match(regex)
+      next unless match
+      next unless release["assets"].any? do |asset|
+        asset["name"] == "shrimply-macos-arm64.zip" && asset["state"] == "uploaded"
       end
+
+      published = release["published_at"].delete("^0-9")
+      "#{published},#{match[1]}"
     end
   end
 

@@ -46,7 +46,7 @@ jobs:
           cd "$(brew --repository soirihiroka/tap)"
           git config user.name "$(git log -1 --format=%an)"
           git config user.email "$(git log -1 --format=%ae)"
-          apps=(Shrimply "Shrimply Dev" "Shrimply Nori")
+          apps=(Shrimply "Shrimply Dev")
           if [[ "$GITHUB_REPOSITORY" == soirihiroka/homebrew-tap ]]; then
             apps+=(Craic)
           fi
