@@ -1,19 +1,15 @@
 cask "shrimply" do
-  version "20261218040516,d07bcceb9990,0.2.1,tumbleweed"
-  sha256 "1663d782cc5d3d62bba53fe1090873a5aad9cd49444f896f230c866e32dfd9c9"
+  version "20261227055718,0.3.5"
+  sha256 "0e947910ca10e285397b197b796fb5be53b7c8af6f2d810d86a4a934aa4d2ea1"
 
-  build_time, revision, app_version, channel = version.csv
-  timestamp = "#{build_time[0, 8]}T#{build_time[8, 6]}Z"
-  tag_prefix = channel || "dev"
-  release_tag = "#{tag_prefix}-#{timestamp}-#{app_version}-#{revision}"
-  url "https://github.com/soirihiroka/shrimply/releases/download/#{release_tag}/shrimply-macos-arm64.zip"
+  url "https://github.com/soirihiroka/shrimply/releases/download/tumbleweed-#{version.csv.second}/shrimply-macos-arm64.zip"
   name "Shrimply"
   desc "Video editor (Tumbleweed channel)"
   homepage "https://github.com/soirihiroka/shrimply"
 
   livecheck do
     url :url
-    regex(/\Atumbleweed-(\d{8})T(\d{6})Z-(\d+\.\d+\.\d+)-([0-9a-f]{12})\z/i)
+    regex(/\Atumbleweed-(\d+\.\d+\.\d+)\z/i)
     strategy :github_releases do |json, regex|
       json.filter_map do |release|
         next if release["draft"] || release["prerelease"]
@@ -24,7 +20,7 @@ cask "shrimply" do
         match = release["tag_name"].match(regex)
         next unless match
 
-        "#{match[1]}#{match[2]},#{match[4]},#{match[3]},tumbleweed"
+        "#{release["published_at"].delete("^0-9")},#{match[1]}"
       end
     end
   end
