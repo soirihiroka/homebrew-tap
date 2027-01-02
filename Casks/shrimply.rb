@@ -1,6 +1,6 @@
 cask "shrimply" do
-  version "20261227055718,0.3.5"
-  sha256 "0e947910ca10e285397b197b796fb5be53b7c8af6f2d810d86a4a934aa4d2ea1"
+  version "20270101222040,0.3.6"
+  sha256 "5e26d47fb2a286f4984d6e2b61c46845eb178dcb403e517e2d70e70fb584f3b1"
 
   url "https://github.com/soirihiroka/shrimply/releases/download/tumbleweed-#{version.csv.second}/shrimply-macos-arm64.zip"
   name "Shrimply"
